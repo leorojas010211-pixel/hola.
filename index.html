@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061321">
+<title>JARVIS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#123c59,#091c2d 48%,#030912);color:#e9faff;font-family:system-ui,Arial}
+main{max-width:520px;min-height:100vh;margin:auto;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:20px}
+header{width:100%;display:flex;justify-content:space-between;color:#6ce8ff;font-weight:bold;letter-spacing:3px}
+.clock{color:#b4d5e6;font-size:18px}
+.core{width:min(64vw,260px);aspect-ratio:1;border:2px solid #55cce8;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 30px #23c8ed66,inset 0 0 30px #23c8ed33;margin:12px}
+.orb{width:48%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,white,#86f0ff 10%,#168fbd 40%,#082d4b 75%);box-shadow:0 0 35px #50dfff;font-size:34px}
+.status{color:#6ce8ff;letter-spacing:3px;font-size:13px}
+h1{font-size:21px;letter-spacing:3px;margin:0}
+.sub{color:#9bb8c9;text-align:center}
+.buttons{display:flex;gap:12px;width:100%}
+button{flex:1;min-height:55px;border-radius:15px;border:1px solid #397d98;background:#0d2b42;color:white;font-size:16px}
+.primary{background:linear-gradient(135deg,#1688b4,#10486d);border-color:#6ce8ff}
+.panel{width:100%;padding:17px;border:1px solid #1d4962;background:#091b2c;border-radius:17px;min-height:110px}
+.panel h2{font-size:12px;color:#80e5ff;letter-spacing:2px}
+#reply{line-height:1.5}
+.note{font-size:11px;color:#86a6b9;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header><span>J.A.R.V.I.S.</span><span>ONLINE</span></header>
+<div class="clock" id="clock">--:--:--</div>
+<div class="core"><div class="orb">✦</div></div>
+<div class="status" id="status">EN ESPERA</div>
+<h1>SISTEMA JARVIS</h1>
+<p class="sub">Asistente personal · Español</p>
+<div class="buttons">
+<button class="primary" id="talk">🎙 Hablar</button>
+<button id="stop">■ Detener</button>
+</div>
+<section class="panel"><h2>RESPUESTA</h2><div id="reply">Hola. Soy JARVIS. Pulsa Hablar y prueba: «Hola JARVIS» o «¿Qué hora es?».</div></section>
+<p class="note">Versión inicial. El reconocimiento de voz depende del navegador y del permiso del micrófono. Todavía no está conectado a una IA externa ni controla el teléfono.</p>
+</main>
+<script>
+const statusEl=document.getElementById('status'),reply=document.getElementById('reply');
+function say(t){reply.textContent=t;if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='es-MX';speechSynthesis.speak(u)}
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('es-MX')}
+tick();setInterval(tick,1000);
+let rec=null;
+document.getElementById('talk').onclick=()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){say('Este navegador no admite reconocimiento de voz. Prueba Chrome actualizado.');return}
+rec=new SR();rec.lang='es-MX';rec.onstart=()=>statusEl.textContent='ESCUCHANDO';
+rec.onresult=e=>{let t=e.results[0][0].transcript.toLowerCase();statusEl.textContent='RESPONDIENDO';if(t.includes('hora'))say('Son las '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));else if(t.includes('hola')||t.includes('jarvis'))say('A tus órdenes. JARVIS está listo.');else say('Te escuché decir: '+t+'. Todavía estoy aprendiendo.')};
+rec.onerror=()=>{statusEl.textContent='EN ESPERA';reply.textContent='No pude acceder al micrófono. Revisa el permiso del sitio.'};
+rec.onend=()=>{if(statusEl.textContent==='ESCUCHANDO')statusEl.textContent='EN ESPERA'};
+try{rec.start()}catch(e){say('No se pudo iniciar el micrófono. Inténtalo de nuevo.')}
+};
+document.getElementById('stop').onclick=()=>{if(rec)try{rec.stop()}catch(e){};if('speechSynthesis'in window)speechSynthesis.cancel();statusEl.textContent='EN ESPERA'};
+</script>
+</body>
+</html>
